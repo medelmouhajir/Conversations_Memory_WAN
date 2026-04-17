@@ -1,0 +1,29 @@
+name: conversation_memory
+description: >
+  Retrieves and stores conversation history for the current contact.
+  Always call this at the start of processing a new message to get
+  the full context of previous interactions.
+
+trigger: on_message_received
+
+http:
+  method: POST
+  url: ${MEMORY_SKILL_URL}/memory/incoming
+  headers:
+    Content-Type: application/json
+    X-Api-Key: ${MEMORY_SKILL_API_KEY}
+  body:
+    id: "{{message.id}}"
+    conversationId: "{{conversation.id}}"
+    contactId: "{{contact.id}}"
+    contactName: "{{contact.name}}"
+    channel: "{{channel.type}}"
+    role: "user"
+    content: "{{message.text}}"
+    timestamp: "{{message.timestamp}}"
+    agentId: "{{agent.id}}"
+    metadata:
+      rawMessageId: "{{message.raw_id}}"
+
+output_mapping:
+  inject_system: "{{response.injectedPrompt}}"
